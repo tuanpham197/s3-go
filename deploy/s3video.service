@@ -1,0 +1,35 @@
+[Unit]
+Description=S3 Video Manager
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=s3video
+Group=s3video
+WorkingDirectory=/opt/s3video
+
+# Load environment from file — keep this file root:root 600
+EnvironmentFile=/opt/s3video/.env
+
+ExecStart=/opt/s3video/s3video
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart on failure, but not on clean exit
+Restart=on-failure
+RestartSec=5s
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/s3video
+
+# Logging (journald)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=s3video
+
+[Install]
+WantedBy=multi-user.target
